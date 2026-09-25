@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAIZINHO MOTOS — Gerador de Anúncios</title>
+
+<style>
+:root{
+  --bg:#080808;
+  --panel:#111;
+  --panel2:#171717;
+  --line:#2a2a2a;
+  --red:#e50914;
+  --red2:#ff2833;
+  --text:#f5f5f5;
+  --muted:#9b9b9b;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+header{
+  padding:18px 22px;
+  border-bottom:1px solid var(--line);
+  background:#0a0a0a;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+header img{
+  height:42px;
+  width:auto;
+  object-fit:contain;
+  max-width:190px;
+}
+
+.brand-fallback{
+  font-weight:900;
+  font-size:22px;
+  letter-spacing:.5px;
+}
+
+.brand-fallback span{
+  color:var(--red);
+}
+
+.app{
+  max-width:1400px;
+  margin:auto;
+  padding:22px;
+  display:grid;
+  grid-template-columns:minmax(320px,520px) 1fr;
+  gap:24px;
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:20px;
+}
+
+h1{
+  font-size:20px;
+  margin:0 0 5px;
+}
+
+.sub{
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:20px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.field{
+  margin-bottom:12px;
+}
+
+label{
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  color:#d5d5d5;
+  margin:0 0 7px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+input,select{
+  width:100%;
+  height:44px;
+  background:#0b0b0b;
+  border:1px solid #303030;
+  border-radius:9px;
+  color:white;
+  padding:0 12px;
+  outline:none;
+}
+
+input:focus,select:focus{
+  border-color:var(--red);
+}
+
+.photo-list{
+  display:grid;
+  gap:10px;
+  margin-top:10px;
+}
+
+.photo{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px;
+}
+
+.photo strong{
+  font-size:12px;
+}
+
+.photo input{
+  margin-top:8px;
+  height:auto;
+  padding:8px;
+}
+
+.status{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:6px;
+  min-height:14px;
+}
+
+.buttons{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:16px;
+}
+
+button{
+  border:0;
+  border-radius:10px;
+  padding:13px 10px;
+  background:var(--red);
+  color:white;
+  font-weight:800;
+  cursor:pointer;
+}
+
+button:hover{
+  background:var(--red2);
+}
+
+button:disabled{
+  opacity:.35;
+  cursor:not-allowed;
+}
+
+.note{
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.5;
+  margin-top:15px;
+}
+
+.preview-panel{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:0;
+}
+
+.preview-title{
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+.preview-title span{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.preview-grid{
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+
+.preview-card{
+  min-width:0;
+  background:#0b0b0b;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px;
+}
+
+.preview-label{
+  font-size:11px;
+  font-weight:800;
+  color:#aaa;
+  margin:2px 0 9px;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+}
+
+canvas{
+  width:100%;
+  height:auto;
+  aspect-ratio:1080/1350;
+  background:#111;
+  border-radius:12px;
+  display:block;
+}
+
+.small-config{
+  margin-top:18px;
+  border-top:1px solid var(--line);
+  padding-top:16px;
+}
+
+@media(max-width:900px){
+  .app{
+    grid-template-columns:1fr;
+  }
+
+  .preview-panel{
+    order:2;
+  }
+}
+
+@media(max-width:620px){
+  .preview-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:520px){
+  .app{
+    padding:12px;
+  }
+
+  .panel{
+    padding:15px;
+  }
+
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .buttons{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img id="siteLogo" src="logo-daizinho-motos.png" alt="DAIZINHO MOTOS" hidden>
+  <div id="brandFallback" class="brand-fallback">
+    DAIZINHO <span>MOTOS</span>
+  </div>
+</header>
+
+<main class="app">
+
+<section class="panel">
+
+  <h1>Gerador de anúncios</h1>
+
+  <div class="sub">
+    Preencha os dados e escolha 4 fotos da mesma moto. Cada botão salva somente uma PNG.
+  </div>
+
+  <div class="grid">
+
+    <div class="field">
+      <label>Modelo da moto</label>
+      <input id="modelo" placeholder="Ex.: Honda CG 160 Fan">
+    </div>
+
+    <div class="field">
+      <label>Ano</label>
+      <input id="ano" placeholder="Ex.: 2023">
+    </div>
+
+    <div class="field">
+      <label>Quilometragem</label>
+      <input id="km" placeholder="Ex.: 18.500 km">
+    </div>
+
+    <div class="field">
+      <label>Valor</label>
+      <input id="valor" placeholder="Ex.: R$ 16.990">
+    </div>
+
+    <div class="field">
+      <label>Emplacamento</label>
+      <select id="emplacamento">
+        <option>Emplacada</option>
+        <option>Não emplacada</option>
+        <option>Documento em andamento</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Situação do IPVA</label>
+      <select id="ipva">
+        <option>IPVA em dia</option>
+        <option>IPVA atrasado</option>
+        <option>Consultar</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="field">
+    <label>Foto 1 — Principal</label>
+    <input id="foto1" type="file" accept="image/*">
+    <div id="st1" class="status"></div>
+  </div>
+
+  <div class="photo-list">
+
+    <div class="photo">
+      <strong>FOTO 2</strong>
+      <input id="foto2" type="file" accept="image/*">
+      <div id="st2" class="status"></div>
+    </div>
+
+    <div class="photo">
+      <strong>FOTO 3</strong>
+      <input id="foto3" type="file" accept="image/*">
+      <div id="st3" class="status"></div>
+    </div>
+
+    <div class="photo">
+      <strong>FOTO 4</strong>
+      <input id="foto4" type="file" accept="image/*">
+      <div id="st4" class="status"></div>
+    </div>
+
+  </div>
+
+  <div class="buttons">
+    <button id="save1">↓ SALVAR FOTO 1</button>
+    <button id="save2">↓ SALVAR FOTO 2</button>
+    <button id="save3">↓ SALVAR FOTO 3</button>
+    <button id="save4">↓ SALVAR FOTO 4</button>
+  </div>
+
+  <div class="note">
+    Cada botão salva somente a arte correspondente em PNG.
+  </div>
+
+  <div class="small-config">
+    <div class="sub" style="margin-bottom:8px">
+      <b>Telefone:</b> (79) 9843-2464
+      <br>
+      <b>Localização:</b> Gracho Cardoso • Ponto Chique
+    </div>
+  </div>
+
+</section>
+
+
+<section class="panel preview-panel">
+
+  <div class="preview-title">
+    <h1>Pré-visualização das 4 artes</h1>
+    <span>1080 × 1350 px</span>
+  </div>
+
+  <div class="preview-grid">
+
+    <div class="preview-card">
+      <div class="preview-label">FOTO 1 — ANÚNCIO COMPLETO</div>
+      <canvas id="canvas1" width="1080" height="1350"></canvas>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-label">FOTO 2 — FOTO DA MOTO</div>
+      <canvas id="canvas2" width="1080" height="1350"></canvas>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-label">FOTO 3 — FOTO DA MOTO</div>
+      <canvas id="canvas3" width="1080" height="1350"></canvas>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-label">FOTO 4 — FOTO DA MOTO</div>
+      <canvas id="canvas4" width="1080" height="1350"></canvas>
+    </div>
+
+  </div>
+
+</section>
+
+</main>
+
+
+<script>
+
+/* =========================================================
+   CONFIGURAÇÃO DA LOJA
+========================================================= */
+
+const STORE_WHATSAPP = "(79) 9843-2464";
+const STORE_LOCATION = "Gracho Cardoso • Ponto Chique";
+
+
+/* =========================================================
+   CONFIGURAÇÕES
+========================================================= */
+
+const W = 1080;
+const H = 1350;
+
+const canvases = {
+  1: document.getElementById("canvas1"),
+  2: document.getElementById("canvas2"),
+  3: document.getElementById("canvas3"),
+  4: document.getElementById("canvas4")
+};
+
+const logo = document.getElementById("siteLogo");
+const fallback = document.getElementById("brandFallback");
+
+const photos = {
+  1:null,
+  2:null,
+  3:null,
+  4:null
+};
+
+
+/* =========================================================
+   FUNÇÕES BÁSICAS
+========================================================= */
+
+function esc(s){
+  return String(s || "").trim();
+}
+
+function money(v){
+  return esc(v);
+}
+
+function fileToDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+
+    r.readAsDataURL(file);
+  });
+}
+
+function loadImage(src){
+  return new Promise((resolve,reject)=>{
+    const im = new Image();
+
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+
+    im.src = src;
+  });
+}
+
+function roundedRect(c,x,y,w,h,r){
+
+  c.beginPath();
+
+  if(c.roundRect){
+    c.roundRect(x,y,w,h,r);
+  }else{
+    c.rect(x,y,w,h);
+  }
+
+  c.closePath();
+}
+
+function coverImage(c,img,x,y,w,h){
+
+  const scale = Math.max(
+    w / img.naturalWidth,
+    h / img.naturalHeight
+  );
+
+  const sw = w / scale;
+  const sh = h / scale;
+
+  const sx = (img.naturalWidth - sw) / 2;
+  const sy = (img.naturalHeight - sh) / 2;
+
+  c.drawImage(
+    img,
+    sx,
+    sy,
+    sw,
+    sh,
+    x,
+    y,
+    w,
+    h
+  );
+}
+
+function drawText(
+  c,
+  text,
+  x,
+  y,
+  size,
+  weight="700",
+  color="#fff",
+  align="left"
+){
+
+  c.font = `${weight} ${size}px Arial, Helvetica, sans-serif`;
+
+  c.fillStyle = color;
+
+  c.textAlign = align;
+
+  c.textBaseline = "middle";
+
+  c.fillText(text,x,y);
+}
+
+
+/* =========================================================
+   LOGO
+========================================================= */
+
+function drawLogo(c,x,y,maxW,maxH){
+
+  if(logo.complete && logo.naturalWidth){
+
+    const scale = Math.min(
+      maxW / logo.naturalWidth,
+      maxH / logo.naturalHeight
+    );
+
+    const w = logo.naturalWidth * scale;
+    const h = logo.naturalHeight * scale;
+
+    c.drawImage(
+      logo,
+      x,
+      y,
+      w,
+      h
+    );
+
+    return true;
+  }
+
+  drawText(
+    c,
+    "DAIZINHO",
+    x,
+    y + maxH * .35,
+    28,
+    "900",
+    "#fff"
+  );
+
+  drawText(
+    c,
+    "MOTOS",
+    x,
+    y + maxH * .75,
+    28,
+    "900",
+    "#e50914"
+  );
+
+  return false;
+}
+
+
+/* =========================================================
+   FOTO 1 — ANÚNCIO PRINCIPAL
+========================================================= */
+
+function drawMain(targetCanvas = canvases[1]){
+
+  const ctx = targetCanvas.getContext("2d");
+
+  ctx.clearRect(0,0,W,H);
+
+  const img = photos[1];
+
+  /* FUNDO */
+
+  ctx.fillStyle = "#050505";
+  ctx.fillRect(0,0,W,H);
+
+
+  /* FOTO PRINCIPAL */
+
+  if(img){
+
+    /*
+      Foto ocupando praticamente toda
+      a parte superior da arte.
+    */
+
+    coverImage(
+      ctx,
+      img,
+      0,
+      0,
+      W,
+      750
+    );
+
+    /*
+      Escurecimento progressivo
+      na parte inferior da foto.
+    */
+
+    const gradient = ctx.createLinearGradient(
+      0,
+      400,
+      0,
+      780
+    );
+
+    gradient.addColorStop(
+      0,
+      "rgba(0,0,0,0)"
+    );
+
+    gradient.addColorStop(
+      0.55,
+      "rgba(0,0,0,.35)"
+    );
+
+    gradient.addColorStop(
+      1,
+      "rgba(0,0,0,.98)"
+    );
+
+    ctx.fillStyle = gradient;
+
+    ctx.fillRect(
+      0,
+      250,
+      W,
+      530
+    );
+
+  }else{
+
+    ctx.fillStyle = "#151515";
+
+    ctx.fillRect(
+      0,
+      0,
+      W,
+      750
+    );
+
+    drawText(
+      ctx,
+      "SELECIONE A FOTO 1",
+      W/2,
+      375,
+      30,
+      "800",
+      "#777",
+      "center"
+    );
+  }
+
+
+  /* LINHA VERMELHA SUPERIOR */
+
+  ctx.fillStyle = "#e50914";
+
+  ctx.fillRect(
+    0,
+    0,
+    W,
+    8
+  );
+
+
+  /* BOTÃO À VENDA */
+
+  ctx.fillStyle = "#ed0b16";
+
+  roundedRect(
+    ctx,
+    42,
+    45,
+    205,
+    78,
+    25
+  );
+
+  ctx.fill();
+
+  drawText(
+    ctx,
+    "À VENDA",
+    145,
+    84,
+    28,
+    "900",
+    "#fff",
+    "center"
+  );
+
+
+  /* IDENTIDADE DA LOJA */
+
+  drawText(
+    ctx,
+    "DAIZINHO MOTOS • COMPRA & VENDE",
+    55,
+    735,
+    25,
+    "700",
+    "#dcdcdc"
+  );
+
+
+  /* MODELO */
+
+  const modelo =
+    esc(document.getElementById("modelo").value)
+    || "MODELO DA MOTO";
+
+  drawText(
+    ctx,
+    modelo.toUpperCase(),
+    55,
+    810,
+    62,
+    "900",
+    "#fff"
+  );
+
+
+  /* INFORMAÇÕES EM BLOCOS */
+
+  const ano =
+    esc(document.getElementById("ano").value)
+    || "ANO";
+
+  const km =
+    esc(document.getElementById("km").value)
+    || "KM";
+
+  const emplacamento =
+    esc(document.getElementById("emplacamento").value);
+
+  const ipva =
+    esc(document.getElementById("ipva").value);
+
+
+  const boxes = [
+    `ANO ${ano}`,
+    km.toUpperCase(),
+    emplacamento.toUpperCase(),
+    ipva.toUpperCase()
+  ];
+
+
+  let boxX = 55;
+  const boxY = 875;
+  const boxH = 82;
+  const gap = 20;
+
+  boxes.forEach((text,index)=>{
+
+    ctx.font = `400 27px Arial, Helvetica, sans-serif`;
+
+    const textWidth =
+      ctx.measureText(text).width;
+
+    const boxW =
+      Math.max(
+        textWidth + 58,
+        index === 0 ? 205 :
+        index === 1 ? 190 :
+        index === 2 ? 250 :
+        260
+      );
+
+    ctx.fillStyle = "#181818";
+
+    ctx.strokeStyle = "#333";
+
+    ctx.lineWidth = 2;
+
+    roundedRect(
+      ctx,
+      boxX,
+      boxY,
+      boxW,
+      boxH,
+      22
+    );
+
+    ctx.fill();
+
+    ctx.stroke();
+
+    drawText(
+      ctx,
+      text,
+      boxX + boxW/2,
+      boxY + boxH/2,
+      27,
+      "400",
+      "#eee",
+      "center"
+    );
+
+    boxX += boxW + gap;
+
+  });
+
+
+  /* VALOR */
+
+  const valor =
+    money(document.getElementById("valor").value)
+    || "CONSULTE";
+
+  drawText(
+    ctx,
+    valor.toUpperCase(),
+    55,
+    1015,
+    76,
+    "900",
+    "#fff"
+  );
+
+
+  /* LINHA */
+
+  ctx.fillStyle = "#292929";
+
+  ctx.fillRect(
+    55,
+    1080,
+    970,
+    2
+  );
+
+
+  /* FALE CONOSCO */
+
+  drawText(
+    ctx,
+    "FALE CONOSCO",
+    55,
+    1130,
+    29,
+    "900",
+    "#fff"
+  );
+
+
+  /* TELEFONE */
+
+  drawText(
+    ctx,
+    STORE_WHATSAPP,
+    55,
+    1175,
+    26,
+    "400",
+    "#ddd"
+  );
+
+
+  /* LOCALIZAÇÃO */
+
+  drawText(
+    ctx,
+    STORE_LOCATION,
+    55,
+    1220,
+    26,
+    "400",
+    "#ddd"
+  );
+
+
+  /* LOGO NO CANTO INFERIOR DIREITO */
+
+  drawLogo(
+    ctx,
+    930,
+    1175,
+    95,
+    100
+  );
+}
+
+
+/* =========================================================
+   FOTOS 2, 3 E 4
+========================================================= */
+
+function drawSecondary(
+  index,
+  targetCanvas = canvases[index]
+){
+
+  const ctx =
+    targetCanvas.getContext("2d");
+
+  ctx.clearRect(
+    0,
+    0,
+    W,
+    H
+  );
+
+  ctx.fillStyle = "#080808";
+
+  ctx.fillRect(
+    0,
+    0,
+    W,
+    H
+  );
+
+  const img = photos[index];
+
+
+  if(img){
+
+    coverImage(
+      ctx,
+      img,
+      0,
+      0,
+      W,
+      H
+    );
+
+  }else{
+
+    ctx.fillStyle = "#151515";
+
+    ctx.fillRect(
+      0,
+      0,
+      W,
+      H
+    );
+
+    drawText(
+      ctx,
+      `SELECIONE A FOTO ${index}`,
+      W/2,
+      H/2,
+      30,
+      "800",
+      "#777",
+      "center"
+    );
+  }
+
+
+  /* ESCURECIMENTO SUPERIOR */
+
+  const gradient =
+    ctx.createLinearGradient(
+      0,
+      0,
+      0,
+      330
+    );
+
+  gradient.addColorStop(
+    0,
+    "rgba(0,0,0,.68)"
+  );
+
+  gradient.addColorStop(
+    1,
+    "rgba(0,0,0,0)"
+  );
+
+  ctx.fillStyle = gradient;
+
+  ctx.fillRect(
+    0,
+    0,
+    W,
+    330
+  );
+
+
+  /* LINHA VERMELHA */
+
+  ctx.fillStyle = "#e50914";
+
+  ctx.fillRect(
+    0,
+    0,
+    W,
+    8
+  );
+
+
+  /* LOGO */
+
+  drawLogo(
+    ctx,
+    38,
+    35,
+    185,
+    65
+  );
+
+
+  /* À VENDA */
+
+  ctx.fillStyle = "#e50914";
+
+  roundedRect(
+    ctx,
+    W - 235,
+    38,
+    195,
+    58,
+    29
+  );
+
+  ctx.fill();
+
+  drawText(
+    ctx,
+    "À VENDA",
+    W - 137,
+    67,
+    23,
+    "900",
+    "#fff",
+    "center"
+  );
+
+
+  /* RODAPÉ */
+
+  ctx.fillStyle = "rgba(0,0,0,.55)";
+
+  roundedRect(
+    ctx,
+    38,
+    H - 88,
+    230,
+    48,
+    24
+  );
+
+  ctx.fill();
+
+  drawText(
+    ctx,
+    "DAIZINHO MOTOS",
+    58,
+    H - 64,
+    17,
+    "900",
+    "#fff"
+  );
+}
+
+
+/* =========================================================
+   ATUALIZAÇÃO
+========================================================= */
+
+function redraw(){
+
+  drawMain(
+    canvases[1]
+  );
+
+  [2,3,4].forEach(i=>{
+    drawSecondary(
+      i,
+      canvases[i]
+    );
+  });
+}
+
+
+/* =========================================================
+   CARREGAMENTO DAS FOTOS
+========================================================= */
+
+async function handleFile(
+  index,
+  input,
+  status
+){
+
+  const file =
+    input.files &&
+    input.files[0];
+
+  if(!file){
+
+    photos[index] = null;
+
+    status.textContent = "";
+
+    redraw();
+
+    updateButtons();
+
+    return;
+  }
+
+  try{
+
+    const data =
+      await fileToDataURL(file);
+
+    const img =
+      await loadImage(data);
+
+    photos[index] = img;
+
+    status.textContent =
+      "✓ Imagem carregada: " +
+      file.name;
+
+    redraw();
+
+    updateButtons();
+
+  }catch(e){
+
+    photos[index] = null;
+
+    status.textContent =
+      "Não foi possível carregar esta imagem.";
+
+    redraw();
+
+    updateButtons();
+  }
+}
+
+
+/* =========================================================
+   INPUTS DAS FOTOS
+========================================================= */
+
+[1,2,3,4].forEach(i=>{
+
+  const input =
+    document.getElementById(
+      "foto" + i
+    );
+
+  const status =
+    document.getElementById(
+      "st" + i
+    );
+
+  input.addEventListener(
+    "change",
+    ()=>{
+      handleFile(
+        i,
+        input,
+        status
+      );
+    }
+  );
+
+});
+
+
+/* =========================================================
+   CAMPOS DO FORMULÁRIO
+========================================================= */
+
+[
+  "modelo",
+  "ano",
+  "km",
+  "valor",
+  "emplacamento",
+  "ipva"
+].forEach(id=>{
+
+  document
+    .getElementById(id)
+    .addEventListener(
+      "input",
+      redraw
+    );
+
+  document
+    .getElementById(id)
+    .addEventListener(
+      "change",
+      redraw
+    );
+
+});
+
+
+/* =========================================================
+   BOTÕES
+========================================================= */
+
+function updateButtons(){
+
+  [1,2,3,4].forEach(i=>{
+
+    document
+      .getElementById("save"+i)
+      .disabled = !photos[i];
+
+  });
+
+}
+
+
+/* =========================================================
+   SALVAR PNG
+========================================================= */
+
+function save(index){
+
+  if(!photos[index]){
+
+    alert(
+      `Selecione a FOTO ${index} antes de salvar.`
+    );
+
+    return;
+  }
+
+
+  const exportCanvas =
+    document.createElement("canvas");
+
+  exportCanvas.width = W;
+  exportCanvas.height = H;
+
+
+  if(index === 1){
+
+    drawMain(
+      exportCanvas
+    );
+
+  }else{
+
+    drawSecondary(
+      index,
+      exportCanvas
+    );
+
+  }
+
+
+  const button =
+    document.getElementById(
+      "save"+index
+    );
+
+  const oldText =
+    button.textContent;
+
+  button.disabled = true;
+
+  button.textContent =
+    "GERANDO PNG...";
+
+
+  exportCanvas.toBlob(
+    blob=>{
+
+      button.disabled = false;
+
+      button.textContent =
+        oldText;
+
+
+      if(!blob){
+
+        alert(
+          "Não foi possível gerar o PNG."
+        );
+
+        return;
+      }
+
+
+      const url =
+        URL.createObjectURL(blob);
+
+      const a =
+        document.createElement("a");
+
+      a.href = url;
+
+      a.download =
+        `daizinho-motos-foto-${index}.png`;
+
+      a.style.display =
+        "none";
+
+      document.body.appendChild(a);
+
+      a.click();
+
+      a.remove();
+
+
+      setTimeout(
+        ()=>{
+          URL.revokeObjectURL(url);
+        },
+        5000
+      );
+
+    },
+    "image/png"
+  );
+}
+
+
+/* =========================================================
+   CLIQUES
+========================================================= */
+
+document.getElementById("save1").onclick =
+  ()=>save(1);
+
+document.getElementById("save2").onclick =
+  ()=>save(2);
+
+document.getElementById("save3").onclick =
+  ()=>save(3);
+
+document.getElementById("save4").onclick =
+  ()=>save(4);
+
+
+/* =========================================================
+   LOGO
+========================================================= */
+
+logo.addEventListener(
+  "load",
+  ()=>{
+    logo.hidden = false;
+    fallback.hidden = true;
+    redraw();
+  }
+);
+
+logo.addEventListener(
+  "error",
+  ()=>{
+    logo.hidden = true;
+    fallback.hidden = false;
+    redraw();
+  }
+);
+
+
+/* =========================================================
+   INICIALIZAÇÃO
+========================================================= */
+
+redraw();
+updateButtons();
+
+</script>
+
+</body>
+</html>
