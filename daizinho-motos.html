@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>DAIZINHO MOTOS — Gerador de Anúncios</title>
+<style>
+:root{--bg:#080808;--panel:#111;--line:#292929;--red:#e50914;--text:#f5f5f5;--muted:#a3a3a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{padding:18px 22px;border-bottom:1px solid var(--line);background:#0a0a0a;display:flex;align-items:center;gap:14px}
+.brand{font-weight:900;font-size:25px;letter-spacing:.4px}.brand span{color:var(--red)}
+header img{max-width:190px;max-height:48px;object-fit:contain}
+.app{max-width:1450px;margin:auto;padding:22px;display:grid;grid-template-columns:minmax(300px,470px) 1fr;gap:24px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+h1{font-size:21px;margin:0 0 7px}.sub{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:13px}
+label{display:block;font-size:12px;font-weight:800;color:#d5d5d5;margin:0 0 7px;text-transform:uppercase;letter-spacing:.5px}
+input,select{width:100%;height:45px;background:#090909;border:1px solid #333;border-radius:9px;color:white;padding:0 12px;outline:none;font:inherit}
+input:focus,select:focus{border-color:var(--red)}
+.photo-list{display:grid;gap:10px;margin-top:10px}.photo{background:#181818;border:1px solid var(--line);border-radius:10px;padding:11px}
+.photo strong{font-size:12px}.photo input{margin-top:8px;height:auto;padding:8px}
+.status{font-size:11px;color:var(--muted);margin-top:6px;min-height:14px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+button{border:0;border-radius:9px;padding:13px 10px;background:var(--red);color:white;font-weight:800;cursor:pointer}
+button:hover{background:#ff2833}button:disabled{opacity:.35;cursor:not-allowed}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:14px}
+.store-info{margin-top:18px;border-top:1px solid var(--line);padding-top:15px;color:#c9c9c9;font-size:13px;line-height:1.7}
+.preview-panel{display:flex;flex-direction:column;align-items:center}
+.preview-title{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.preview-title span{color:var(--muted);font-size:12px;white-space:nowrap}
+.preview-grid{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.preview-card{min-width:0;background:#0b0b0b;border:1px solid var(--line);border-radius:12px;padding:10px}
+.preview-label{font-size:11px;font-weight:800;color:#aaa;margin:2px 0 9px;text-transform:uppercase}
+canvas{width:100%;height:auto;aspect-ratio:1080/1350;background:#111;border-radius:8px;display:block}
+@media(max-width:900px){.app{grid-template-columns:1fr}.preview-panel{order:2}}
+@media(max-width:620px){.preview-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.app{padding:12px}.panel{padding:15px}.grid,.buttons{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <img id="siteLogo" src="logo-daizinho-motos.png" alt="DAIZINHO MOTOS" hidden>
+  <div id="brandFallback" class="brand">DAIZINHO <span>MOTOS</span></div>
+</header>
+
+<main class="app">
+<section class="panel">
+  <h1>Gerador de anúncios</h1>
+  <div class="sub">Informe os dados do veículo e escolha uma foto. O gerador criará uma única arte pronta para publicar.</div>
+
+  <div class="grid">
+    <div class="field"><label for="modelo">Modelo da moto</label><input id="modelo" placeholder="Ex.: Honda CG 160 Fan"></div>
+    <div class="field"><label for="ano">Ano</label><input id="ano" placeholder="Ex.: 2023"></div>
+    <div class="field"><label for="km">Quilometragem</label><input id="km" placeholder="Ex.: 18.500 km"></div>
+    <div class="field"><label for="valor">Valor</label><input id="valor" placeholder="Ex.: R$ 16.990"></div>
+    <div class="field"><label for="emplacamento">Emplacamento</label>
+      <select id="emplacamento"><option>Emplacada</option><option>Não emplacada</option><option>Documento em andamento</option></select>
+    </div>
+    <div class="field"><label for="ipva">Situação do IPVA</label>
+      <select id="ipva"><option>IPVA em dia</option><option>IPVA atrasado</option><option>Consultar</option></select>
+    </div>
+  </div>
+
+  <div class="photo-list">
+    <div class="photo"><strong>FOTO 1 — PRINCIPAL</strong><input id="foto1" type="file" accept="image/*"><div id="st1" class="status"></div></div>
+  </div>
+
+  <div class="buttons">
+    <button id="save1" disabled>↓ SALVAR FOTO 1</button>
+  </div>
+  <div class="note">Cada botão salva somente a arte correspondente em PNG (1080 × 1350), no formato vertical do Instagram. Não há etiqueta “À VENDA”.</div>
+  <div class="store-info"><b>Telefone:</b> (79) 9843-2464<br><b>Localização:</b> Nossa Senhora da Glória – SE</div>
+</section>
+
+<section class="panel preview-panel">
+  <div class="preview-title"><h1>Pré-visualização da arte</h1><span>1080 × 1350 px</span></div>
+  <div class="preview-grid">
+    <div class="preview-card"><div class="preview-label">FOTO 1 — ANÚNCIO COMPLETO</div><canvas id="canvas1" width="1080" height="1350"></canvas></div>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+const W=1080,H=1350;
+const STORE_PHONE="(79) 9843-2464";
+const STORE_LOCATION="Nossa Senhora da Glória – SE";
+const canvases={1:document.getElementById("canvas1")};
+const photos={1:null};
+const logo=document.getElementById("siteLogo");
+const fallback=document.getElementById("brandFallback");
+const $=id=>document.getElementById(id);
+const value=id=>String($(id).value||"").trim();
+
+function roundedRect(c,x,y,w,h,r){
+  c.beginPath();
+  if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
+  c.closePath();
+}
+function coverImage(c,img,x,y,w,h){
+  const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+  const sw=w/scale,sh=h/scale;
+  c.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,x,y,w,h);
+}
+function fitText(c,text,maxWidth,startSize,minSize,weight="800"){
+  let size=startSize;
+  do{c.font=`${weight} ${size}px Arial,Helvetica,sans-serif`;if(c.measureText(text).width<=maxWidth||size<=minSize)break;size-=2;}while(size>minSize);
+  return size;
+}
+function text(c,str,x,y,size,color="#fff",weight="700",align="left"){
+  c.font=`${weight} ${size}px Arial,Helvetica,sans-serif`;c.fillStyle=color;c.textAlign=align;c.textBaseline="middle";c.fillText(str,x,y);
+}
+function drawBrand(c,x,y){
+  text(c,"DAIZINHO",x,y,34,"#fff","900");
+  text(c,"MOTOS",x,y+37,34,"#e50914","900");
+}
+function drawIcon(c,type,x,y){
+  c.save();c.translate(x,y);c.strokeStyle="#ed1722";c.lineWidth=5;c.lineCap="round";c.lineJoin="round";
+  if(type==="calendar"){
+    c.strokeRect(-22,-18,44,39);c.beginPath();c.moveTo(-22,-7);c.lineTo(22,-7);c.moveTo(-10,-25);c.lineTo(-10,-12);c.moveTo(10,-25);c.lineTo(10,-12);c.stroke();
+  }else if(type==="speed"){
+    c.beginPath();c.arc(0,4,22,Math.PI,Math.PI*2);c.moveTo(0,4);c.lineTo(13,-10);c.stroke();
+  }else{
+    c.beginPath();c.arc(0,0,21,0,Math.PI*2);c.moveTo(0,-12);c.lineTo(0,12);c.moveTo(-7,-6);c.lineTo(0,-12);c.lineTo(7,-6);c.moveTo(-7,6);c.lineTo(0,12);c.lineTo(7,6);c.stroke();
+  }
+  c.restore();
+}
+function drawArt(index,target=canvases[index]){
+  const c=target.getContext("2d");c.clearRect(0,0,W,H);
+  c.fillStyle="#050505";c.fillRect(0,0,W,H);
+  const img=photos[index];
+  const photoH=755;
+  if(img){
+    coverImage(c,img,0,0,W,photoH);
+    const shade=c.createLinearGradient(0,480,0,photoH);
+    shade.addColorStop(0,"rgba(0,0,0,0)");
+    shade.addColorStop(.55,"rgba(0,0,0,.25)");
+    shade.addColorStop(1,"rgba(0,0,0,.88)");
+    c.fillStyle=shade;c.fillRect(0,420,W,photoH-420);
+  }else{
+    c.fillStyle="#171717";c.fillRect(0,0,W,photoH);
+    text(c,`ESCOLHA A FOTO ${index}`,W/2,photoH/2,34,"#777","800","center");
+  }
+  c.fillStyle="#e50914";c.fillRect(0,0,W,9);
+  // Marca sobre a fotografia
+  c.fillStyle="rgba(0,0,0,.58)";roundedRect(c,42,38,290,78,12);c.fill();
+  text(c,"DAIZINHO",62,72,29,"#fff","900");
+  text(c,"MOTOS  •  COMPRA & VENDE",62,99,16,"#f2f2f2","700");
+
+  // Área de informações no estilo da referência
+  c.fillStyle="#050505";c.fillRect(0,photoH,W,H-photoH);
+  const modelo=(value("modelo")||"MODELO DA MOTO").toUpperCase();
+  const titleSize=fitText(c,modelo,970,65,38,"900");
+  text(c,modelo,55,photoH+82,titleSize,"#fff","900");
+
+  // Faixa de dados com divisórias vermelhas
+  const specs=[
+    {icon:"calendar",small:"ANO",big:value("ano")||"—",x:62},
+    {icon:"speed",small:"KM",big:(value("km")||"—").toUpperCase(),x:315},
+    {icon:"plate",small:"DOCUMENTO",big:value("emplacamento").toUpperCase(),x:590}
+  ];
+  specs.forEach((s,i)=>{
+    drawIcon(c,s.icon,s.x+20,photoH+190);
+    text(c,s.small,s.x+58,photoH+166,17,"#aaa","700");
+    const fs=fitText(c,s.big,190,27,17,"900");
+    text(c,s.big,s.x+58,photoH+205,fs,"#fff","900");
+    if(i<2){c.fillStyle="#e50914";c.fillRect(s.x+235,photoH+155,4,75);}
+  });
+  // IPVA em linha compacta
+  c.fillStyle="#171717";roundedRect(c,55,photoH+245,970,55,12);c.fill();
+  c.fillStyle="#e50914";c.fillRect(55,photoH+245,6,55);
+  text(c,"IPVA",78,photoH+272,18,"#aaa","800");
+  const ipva=value("ipva")||"Não informado";
+  text(c,ipva.toUpperCase(),175,photoH+272,22,"#fff","800");
+
+  // Preço
+  const price=value("valor")||"CONSULTE";
+  const priceSize=fitText(c,price.toUpperCase(),950,82,50,"900");
+  text(c,price.toUpperCase(),55,photoH+365,priceSize,"#fff","900");
+  // Rodapé compacto: telefone e localização ficam totalmente visíveis
+  text(c,"FALE CONOSCO",55,photoH+445,25,"#fff","900");
+  text(c,STORE_PHONE,55,photoH+490,25,"#d5d5d5","400");
+  text(c,STORE_LOCATION,55,photoH+535,23,"#d5d5d5","400");
+  drawBrand(c,875,photoH+465);
+}
+function redraw(){drawArt(1);}
+function updateButtons(){$("save1").disabled=!photos[1];}
+function fileToDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
+function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;});}
+async function handleFile(i){
+  const input=$("foto"+i),status=$("st"+i),file=input.files&&input.files[0];
+  if(!file){photos[i]=null;status.textContent="";redraw();updateButtons();return;}
+  if(!file.type.startsWith("image/")){status.textContent="Selecione um arquivo de imagem.";return;}
+  try{const data=await fileToDataURL(file);photos[i]=await loadImage(data);status.textContent="✓ Imagem carregada: "+file.name;}
+  catch(e){photos[i]=null;status.textContent="Não foi possível carregar esta imagem.";}
+  redraw();updateButtons();
+}
+$("foto1").addEventListener("change",()=>handleFile(1));
+["modelo","ano","km","valor","emplacamento","ipva"].forEach(id=>{
+  $(id).addEventListener("input",redraw);$(id).addEventListener("change",redraw);
+});
+function save(){
+  if(!photos[1]){alert("Selecione a foto antes de salvar.");return;}
+  const button=$("save1"),old=button.textContent;button.disabled=true;button.textContent="GERANDO PNG...";
+  const output=document.createElement("canvas");output.width=W;output.height=H;drawArt(1,output);
+  output.toBlob(blob=>{
+    button.disabled=!photos[1];button.textContent=old;
+    if(!blob){alert("Não foi possível gerar o PNG.");return;}
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="daizinho-motos-anuncio.png";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+  },"image/png");
+}
+$("save1").addEventListener("click",save);
+
+logo.addEventListener("load",()=>{logo.hidden=false;fallback.hidden=true;});
+logo.addEventListener("error",()=>{logo.hidden=true;fallback.hidden=false;});
+redraw();updateButtons();
+</script>
+</body>
+</html>

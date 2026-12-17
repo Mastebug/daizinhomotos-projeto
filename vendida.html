@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAIZINHO MOTOS — Moto Vendida</title>
+<style>
+:root{--bg:#070707;--panel:#111;--line:#292929;--red:#e50914;--red2:#ff2631;--white:#fff;--muted:#999}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#260000 0%,#070707 35%),#070707;color:var(--white);font-family:Arial,Helvetica,sans-serif}
+header{height:75px;display:flex;align-items:center;padding:0 25px;background:#090909;border-bottom:1px solid var(--line)}
+header img{max-width:190px;max-height:48px;object-fit:contain}.brand{font-size:25px;font-weight:900}.brand span{color:var(--red)}
+.app{max-width:1100px;margin:auto;padding:30px 20px 50px}.top{text-align:center;margin-bottom:25px}.top h1{margin:0;font-size:30px;font-weight:900}.top p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:360px 1fr;gap:25px;align-items:start}.panel{background:rgba(17,17,17,.95);border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel h2{margin:0 0 7px;font-size:19px}.description{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:20px}
+.upload{display:block;border:2px dashed #333;border-radius:14px;padding:25px 15px;text-align:center;cursor:pointer;transition:.2s}.upload:hover{border-color:var(--red);background:#160606}
+.upload strong{display:block;font-size:16px;margin-bottom:6px}.upload span{color:#888;font-size:12px}input[type=file]{display:none}
+.file-name{margin-top:12px;font-size:12px;color:#aaa;min-height:16px;word-break:break-word}.buttons{margin-top:18px;display:grid;gap:10px}
+button{width:100%;border:0;border-radius:11px;padding:15px;background:var(--red);color:#fff;font-weight:900;font-size:14px;cursor:pointer}button:hover{background:var(--red2)}button:disabled{opacity:.35;cursor:not-allowed}
+.info{margin-top:18px;padding-top:17px;border-top:1px solid var(--line);color:#888;font-size:11px;line-height:1.6}
+.preview{background:#0d0d0d;border:1px solid var(--line);border-radius:18px;padding:15px}.preview-title{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px}
+.preview-title strong{font-size:14px}.preview-title span{color:#777;font-size:12px}canvas{width:100%;display:block;border-radius:12px;background:#111}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.panel{order:1}.preview{order:2}}
+</style></head><body>
+<header><img id="logo" src="logo-daizinho-motos.png" alt="DAIZINHO MOTOS" hidden><div id="fallback" class="brand">DAIZINHO <span>MOTOS</span></div></header>
+<main class="app"><div class="top"><h1>MOTO VENDIDA</h1><p>Crie automaticamente uma arte para comemorar mais uma venda.</p></div>
+<div class="layout"><section class="panel"><h2>Escolha a foto</h2>
+<div class="description">Selecione uma única foto da moto. O sistema cria automaticamente a arte no formato ideal para o Instagram.</div>
+<label class="upload" for="foto"><strong>📷 SELECIONAR FOTO</strong><span>Toque aqui para escolher a imagem</span></label>
+<input id="foto" type="file" accept="image/*"><div id="fileName" class="file-name"></div>
+<div class="buttons"><button id="download" disabled>↓ BAIXAR ARTE VENDIDA</button></div>
+<div class="info"><b>Formato:</b> 1080 × 1350 px<br><b>Uso:</b> Instagram Feed / Carrossel<br><b>Resultado:</b> PNG pronto para postar<br><b>Localização:</b> Nossa Senhora da Glória – SE</div>
+</section><section class="preview"><div class="preview-title"><strong>PRÉ-VISUALIZAÇÃO</strong><span>1080 × 1350</span></div><canvas id="canvas" width="1080" height="1350"></canvas></section></div></main>
+<script>
+const W=1080,H=1350,STORE_WHATSAPP="(79) 9843-2464",STORE_LOCATION="Nossa Senhora da Glória – SE";
+const input=document.getElementById("foto"),canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d"),download=document.getElementById("download"),fileName=document.getElementById("fileName"),logo=document.getElementById("logo"),fallback=document.getElementById("fallback");
+let motoImage=null;
+function roundedRect(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.closePath()}
+function coverImage(c,img,x,y,w,h){const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/scale,sh=h/scale,sx=(img.naturalWidth-sw)/2,sy=(img.naturalHeight-sh)/2;c.drawImage(img,sx,sy,sw,sh,x,y,w,h)}
+function text(v,x,y,size,weight,color,align="left"){ctx.font=`${weight} ${size}px Arial, Helvetica, sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="middle";ctx.fillText(v,x,y)}
+function drawLogo(){if(logo.complete&&logo.naturalWidth){const scale=Math.min(210/logo.naturalWidth,75/logo.naturalHeight),w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;ctx.drawImage(logo,55,48,w,h);return}text("DAIZINHO",55,70,27,"900","#fff");text("MOTOS",55,101,27,"900","#e50914")}
+function draw(){
+ ctx.clearRect(0,0,W,H);ctx.fillStyle="#050505";ctx.fillRect(0,0,W,H);
+ if(motoImage){coverImage(ctx,motoImage,0,0,W,1060);const g=ctx.createLinearGradient(0,650,0,1080);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.65,"rgba(0,0,0,.55)");g.addColorStop(1,"rgba(0,0,0,1)");ctx.fillStyle=g;ctx.fillRect(0,550,W,530)}
+ else{ctx.fillStyle="#151515";ctx.fillRect(0,0,W,1060);text("SELECIONE A FOTO DA MOTO",W/2,530,28,"800","#777","center")}
+ ctx.fillStyle="#e50914";ctx.fillRect(0,0,W,8);drawLogo();
+ /* Selo VENDIDA permanece porque este gerador é específico para motos já vendidas. */
+ ctx.save();ctx.translate(W-170,155);ctx.rotate(-.08);ctx.fillStyle="#e50914";roundedRect(ctx,-150,-55,300,110,20);ctx.fill();text("VENDIDA",0,2,50,"900","#fff","center");ctx.restore();
+ /* Rodapé reorganizado, sem barras vermelhas extras e com localização completa. */
+ ctx.fillStyle="#050505";ctx.fillRect(0,1060,W,290);
+ text("VENHA ADQUIRIR",55,1100,25,"700","#999");text("A SUA TAMBÉM",55,1145,43,"900","#fff");
+ text(STORE_WHATSAPP,55,1200,25,"400","#d5d5d5");text(STORE_LOCATION,55,1245,25,"400","#d5d5d5");
+ text("DAIZINHO",1025,1190,31,"900","#fff","right");text("MOTOS",1025,1228,31,"900","#e50914","right");
+}
+input.addEventListener("change",function(){const file=this.files&&this.files[0];if(!file){motoImage=null;fileName.textContent="";download.disabled=true;draw();return}
+ fileName.textContent="✓ "+file.name;const reader=new FileReader();reader.onload=function(e){const img=new Image();img.onload=function(){motoImage=img;draw();download.disabled=false};img.onerror=function(){motoImage=null;download.disabled=true;fileName.textContent="Não foi possível carregar esta imagem.";draw()};img.src=e.target.result};reader.readAsDataURL(file)});
+download.addEventListener("click",function(){if(!motoImage){alert("Selecione uma foto da moto primeiro.");return}draw();download.disabled=true;download.textContent="GERANDO PNG...";
+ canvas.toBlob(function(blob){if(!blob){alert("Não foi possível gerar a imagem.");download.disabled=false;download.textContent="↓ BAIXAR ARTE VENDIDA";return}
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="daizinho-motos-vendida.png";a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);download.disabled=false;download.textContent="↓ BAIXAR ARTE VENDIDA"}, "image/png")});
+logo.addEventListener("load",()=>{logo.hidden=false;fallback.hidden=true;draw()});logo.addEventListener("error",()=>{logo.hidden=true;fallback.hidden=false;draw()});draw();
+</script></body></html>
